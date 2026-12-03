@@ -104,8 +104,8 @@ export default function AIAdvisorPage({ transactions }: Props) {
         {error && <p role="alert" className="advisor-error">{error}</p>}
         <p className="muted">Financial details are processed only by the local model service on this device. AI suggestions may be inaccurate; verify important figures.</p>
       </Card>
-      {history.map((entry, index) => (
-        <Card key={index} title={`Question ${index + 1}`}>
+      {history.toReversed().map((entry, index) => ( // puts most recent question first
+        <Card key={index} title={`Question ${history.length - index}`}> 
           <p><strong>You:</strong> {entry.question}</p>
           <AdvisorResponse report={entry.report} />
         </Card>
