@@ -226,7 +226,7 @@ function App() {
 
             }} />
 
-            <Button variant="primary" onClick={() => setShowReviewCategories(true)}>Review Uncategorized</Button>
+            <Button variant="primary" onClick={() => setShowReviewCategories(true)}>Review Categories</Button>
             
           </div>
         </header>
