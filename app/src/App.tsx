@@ -113,8 +113,17 @@ function App() {
     setPendingFileName('') // Clear the pending file name state
   }
 
-  function handleUpdateConfirmation() {
-    console.log("confirmed")
+  function handleUpdateConfirmation(selectedCategories: Record<string, string>) {
+    const updatedLedger = ledger.map((transaction): LedgerTransaction => {
+      const category = selectedCategories[transaction.external_id]
+      return category === undefined || category === transaction.category
+        ? transaction
+        : { ...transaction, category, category_source: 'manual' }
+    })
+
+    saveLocalLedger(updatedLedger)
+    setLedger(updatedLedger)
+    setShowReviewCategories(false)
   }
 
   // ================================= PAGE RENDERING BASED ON ACTIVE NAV ITEM =================================

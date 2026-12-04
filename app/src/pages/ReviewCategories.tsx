@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Button } from '../components.tsx'
 import type { LedgerTransaction } from '../finance/types.ts'
 import { CATEGORIES } from '../finance/categories.ts'
@@ -5,7 +6,7 @@ import { CATEGORIES } from '../finance/categories.ts'
 type TransactionsPageProps = {
     transactions: LedgerTransaction[]
     onClose: () => void
-    onConfirm: () => void
+    onConfirm: (selectedCategories: Record<string, string>) => void
 }
 
 
@@ -21,6 +22,10 @@ type TransactionsPageProps = {
 // }
 
 export default function ReviewCategories ({ transactions, onClose, onConfirm }: TransactionsPageProps) {    
+    const [selectedCategories, setSelectedCategories] = useState(
+        () => new Map(transactions.map((transaction) => [transaction.external_id, transaction.category] as const)),
+    )
+
     return (   
 
     <div className="review-category-overlay">
@@ -52,7 +57,18 @@ export default function ReviewCategories ({ transactions, onClose, onConfirm }: 
                             <td>{transaction.amount.toFixed(2)}</td>
                             <td>
 
-                                <select name={`category-${transaction.external_id}`} defaultValue={transaction.category}>
+                                <select
+                                    name={`category-${transaction.external_id}`}
+                                    value={selectedCategories.get(transaction.external_id) ?? transaction.category}
+                                    onChange={(event) => {
+                                        const category = event.currentTarget.value
+                                        setSelectedCategories((current) => {
+                                            const updated = new Map(current)
+                                            updated.set(transaction.external_id, category)
+                                            return updated
+                                        })
+                                    }}
+                                >
                                     {CATEGORIES.map((category) => (
                                     <option key={category} value={category}>
                                         {category}
@@ -68,9 +84,13 @@ export default function ReviewCategories ({ transactions, onClose, onConfirm }: 
 
             <div className="space-buttons">
 
-                <Button variant="primary" onClick={onConfirm}>Confirm Import</Button>
-                <Button variant="secondary" onClick={onClose}>Close</Button>
-
+                <Button
+                    variant="primary"
+                    onClick={() => onConfirm(Object.fromEntries(selectedCategories))}
+                >
+                    Confirm changes
+                </Button>
+                <Button variant="secondary" onClick={onClose}>Cancel</Button>
 
             </div>
 
