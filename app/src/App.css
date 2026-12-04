@@ -282,7 +282,8 @@ button:focus-visible {
 
 /* Styles for ImportPreview overlay */
 
-.import-preview-overlay {
+.import-preview-overlay,
+.review-category-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -292,8 +293,9 @@ button:focus-visible {
   background: rgba(15, 23, 32, 0.55);
 }
 
-.import-result {
-  width: min(100%, 640px);
+.import-result, 
+.review-category {
+  width: min(100%, 800px);
   max-height: 85vh;
   overflow-y: auto;
   padding: 24px;

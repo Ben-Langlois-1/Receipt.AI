@@ -117,17 +117,21 @@ export default function OverviewPage({ transactions, budgets }: TransactionsPage
 
         <h2>All-Time Activity</h2>
     <section className="kpi-grid" aria-label="Key finance metrics">
-        <Card title="Net transaction flow">
-            <p className="metric">{formatUsd(net)}</p>
-        </Card>
 
-        <Card title="Total spending">
+        {/* Changed order to match monthly activity */}
+
+        <Card title="Total spending"> 
             <p className="metric">{formatUsd(Math.abs(spendingTotal))}</p>
         </Card>
 
         <Card title="Total income">
             <p className="metric">{formatUsd(incomeTotal)}</p>
         </Card>
+
+        <Card title="Net cash flow">
+            <p className="metric">{formatUsd(net)}</p>
+        </Card>
+
 
         <Card title="Total transactions">
             <p className="metric">{totalTransactions(transactions)}</p>

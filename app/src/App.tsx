@@ -35,7 +35,7 @@ import AIAdvisorPage from './pages/AI-AdvisorPage'
 import SettingsandPrivacyPage from './pages/Settings-and-PrivacyPage'
 
 import ImportPreview from './pages/ImportPreview.tsx' // imports the ImportPreview component to display the result of the import operation
-
+import ReviewCategories from './pages/ReviewCategories.tsx'
 
 import { recentTransaction } from './JavaScript/calculations.js'
 
@@ -75,6 +75,8 @@ function App() {
   const [pendingImport, setPendingImport] = useState<ImportResult | null>(null) // State to hold the result of the import operation (can either be sucess or fail/null)
   const [pendingFileName, setPendingFileName] = useState('') // State to hold the name of the file being imported
 
+  const [showReviewCategories, setShowReviewCategories] = useState(false)
+
   // =============================== DATA STORAGE (ledger) ===============================
 
   const [ledger, setLedger] = useState<LedgerTransaction[]>(() => loadLocalLedger()) // State to hold the current ledger data, initialized with data loaded from local storage
@@ -109,6 +111,19 @@ function App() {
 
     setPendingImport(null) // Clear the pending import state
     setPendingFileName('') // Clear the pending file name state
+  }
+
+  function handleUpdateConfirmation(selectedCategories: Record<string, string>) {
+    const updatedLedger = ledger.map((transaction): LedgerTransaction => {
+      const category = selectedCategories[transaction.external_id]
+      return category === undefined || category === transaction.category
+        ? transaction
+        : { ...transaction, category, category_source: 'manual' }
+    })
+
+    saveLocalLedger(updatedLedger)
+    setLedger(updatedLedger)
+    setShowReviewCategories(false)
   }
 
   // ================================= PAGE RENDERING BASED ON ACTIVE NAV ITEM =================================
@@ -198,7 +213,6 @@ function App() {
                 try {
                   const text = await file.text()
 
-
                   const transactionsResult = importStatement(text) // sends the text of the CSV file to the importStatement function for processing
                     //transactionResult returns the object containing sucess/fail status, profile label, transaction count, and issues
                   
@@ -206,15 +220,13 @@ function App() {
                   setPendingFileName(file.name) // updates PendingFileName with the name of the file being imported
                     // "pending" means it has been processed but not yet reviewed, so is only stored in memory
 
-
-
                 } catch {
                   console.error('Unable to read the selected CSV file.')
                 }
 
             }} />
 
-            <Button variant="primary" onClick={() => console.log('Review Uncategorized clicked')}>Review Uncategorized</Button>
+            <Button variant="primary" onClick={() => setShowReviewCategories(true)}>Review Uncategorized</Button>
             
           </div>
         </header>
@@ -228,6 +240,13 @@ function App() {
               setPendingFileName('') // clears the pending file name state when the close button is clicked
             }}
             />
+          )}
+
+          {showReviewCategories && (
+            <ReviewCategories
+              transactions={ledger}
+              onConfirm={handleUpdateConfirmation}
+              onClose={()=>setShowReviewCategories(false)}></ReviewCategories>
           )}
           {renderPage()}
         </main>
