@@ -1,4 +1,4 @@
-import { Card, Button } from '../components.tsx'
+import { Card } from '../components.tsx'
 
 import type { LedgerTransaction, Budget } from '../finance/types.ts'
 
@@ -254,19 +254,6 @@ export default function OverviewPage({ transactions, budgets }: TransactionsPage
                 </tr>
             </tbody>
             </table>
-        </Card>
-
-        <Card title="AI summary">
-            <p>
-            Open AI Advisor for figures calculated from your imported records.
-            </p>
-            <p className="muted">
-            No generated insight is available on this dashboard.
-            </p>
-            <div className="card-actions">
-            <Button variant="tertiary">Why this recommendation?</Button>
-            <Button variant="secondary">Review category changes</Button>
-            </div>
         </Card>
     </section>
     </>
